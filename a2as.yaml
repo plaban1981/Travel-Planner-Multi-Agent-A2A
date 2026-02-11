@@ -1,0 +1,216 @@
+manifest:
+  version: "0.1.3"
+  schema: https://a2as.org/cert/schema
+  subject:
+    name: plaban1981/travel-planner-multi-agent-a2a
+    source: https://github.com/plaban1981/travel-planner-multi-agent-a2a
+    branch: main
+    commit: "e4d50621"
+    scope: [travel_planning_system/travel_planner_agent_adk/simple_executor.py, travel_planning_system/travel_planner_agent_adk/travel_planner/agent.py,
+      travel_planning_system/travel_planner_agent_adk/travel_planner/remote_agent_connection.py]
+  issued:
+    by: A2AS.org
+    at: '2026-02-11T16:43:07Z'
+    url: https://a2as.org/certified/agents/plaban1981/travel-planner-multi-agent-a2a
+  signatures:
+    digest: sha256:GpHP5orMpHwB-4Mw9AUMyzpdMdndCPVb0CqJVmi9Zm8
+    key: ed25519:a-qbS9W-XVxiGdQMi09aTRCBaLBjzmDgodDtSHFD_CU
+    sig: ed25519:H8ByBQ_2s_nHaabz2GOVPdMRdGiXG8z0xrpGs3NEiv4XYGsBd_m0m2RlNQBiEFTfEEBUimt0zDLuboWvqdYUBA
+
+agents:
+  agent.create_agent:
+    type: factory
+    models: [gemini-2.5-flash-preview-04-17]
+    tools: [send_message, search_flights, search_destinations, create_travel_itinerary]
+    params:
+      name: Travel_Planner_Agent
+      instruction: self.root_instruction
+      description: This Travel Planner agent orchestrates travel planning and booking tasks.
+      function: create_agent
+
+models:
+  gemini-2.5-flash-preview-04-17:
+    type: literal
+    agents: [agent.create_agent]
+
+tools:
+  create_travel_itinerary:
+    type: function
+    agents: [agent.create_agent]
+    params:
+      module: self.create_travel_itinerary
+      description: Create a comprehensive travel itinerary.
+  search_destinations:
+    type: function
+    agents: [agent.create_agent]
+    params:
+      module: self.search_destinations
+      description: Search for destination information using SerperAPI.
+  search_flights:
+    type: function
+    agents: [agent.create_agent]
+    params:
+      module: self.search_flights
+      description: Search for flights using SerperAPI.
+  send_message:
+    type: function
+    agents: [agent.create_agent]
+    params:
+      module: self.send_message
+      description: Send a message to the remote agent.
+
+imports:
+  A2ACardResolver: a2a.client.A2ACardResolver
+  A2AClient: a2a.client.A2AClient
+  Agent: google.adk.Agent
+  AgentCard: a2a.types.AgentCard
+  Any: typing.Any
+  app: simple_executor.app
+  asyncio: asyncio
+  AsyncIterable: typing.AsyncIterable
+  BaseModel: pydantic.BaseModel
+  CarRentalAgent: agent.CarRentalAgent
+  ChatGroq: langchain_groq.ChatGroq
+  date: datetime.date
+  datetime: datetime.datetime
+  Dict: typing.Dict
+  FastAPI: fastapi.FastAPI
+  HotelBookingAgent: agent.HotelBookingAgent
+  HotelBookingTool: agent.HotelBookingTool
+  HotelSearchTool: agent.HotelSearchTool
+  HTTPException: fastapi.HTTPException
+  httpx: httpx
+  InMemoryArtifactService: google.adk.artifacts.InMemoryArtifactService
+  InMemoryMemoryService: google.adk.memory.in_memory_memory_service.InMemoryMemoryService
+  InMemorySessionService: google.adk.sessions.InMemorySessionService
+  json: json
+  List: typing.List
+  load_dotenv: dotenv.load_dotenv
+  Message: a2a.types.Message
+  MessageSendParams: a2a.types.MessageSendParams
+  nest_asyncio: nest_asyncio
+  os: os
+  ReadonlyContext: google.adk.agents.readonly_context.ReadonlyContext
+  RemoteAgentConnections: remote_agent_connection.RemoteAgentConnections
+  requests: requests
+  root_agent: agent.root_agent
+  Runner: google.adk.runners.Runner
+  SendMessageRequest: a2a.types.SendMessageRequest
+  SendMessageResponse: a2a.types.SendMessageResponse
+  SendMessageSuccessResponse: a2a.types.SendMessageSuccessResponse
+  SimpleTravelPlanner: simple_travel_planner.SimpleTravelPlanner
+  Task: a2a.types.Task
+  TaskArtifact: a2a.types.TaskArtifact
+  TaskArtifactPart: a2a.types.TaskArtifactPart
+  ToolContext: google.adk.tools.tool_context.ToolContext
+  types: google.genai.types
+  uuid: uuid
+  uvicorn: uvicorn
+
+functions:
+  __init__:
+    type: sync
+    module: travel_planning_system.travel_planner_agent_adk.travel_planner.remote_agent_connection
+    args: [self, agent_card, agent_url]
+  _async_init_components:
+    type: async
+    module: travel_planning_system.travel_planner_agent_adk.travel_planner.agent
+    args: [self, remote_agent_addresses]
+  _async_main:
+    type: async
+    module: travel_planning_system.travel_planner_agent_adk.travel_planner.agent
+  _get_initialized_travel_planner_agent_sync:
+    type: sync
+    module: travel_planning_system.travel_planner_agent_adk.travel_planner.agent
+  book_hotel:
+    type: sync
+    module: travel_planning_system.hotel_booking_agent_crewai.simple_hotel_agent
+    args: [self, hotel_name, check_in, check_out, guests]
+  chat:
+    type: async
+    module: travel_planning_system.hotel_booking_agent_crewai.simple_executor
+    args: [request]
+  check_agents:
+    type: async
+    module: travel_planning_system.travel_planner_agent_adk.simple_executor
+  create:
+    type: async
+    module: travel_planning_system.travel_planner_agent_adk.travel_planner.agent
+    args: [cls, remote_agent_addresses]
+  create_agent:
+    type: sync
+    module: travel_planning_system.travel_planner_agent_adk.travel_planner.agent
+    args: [self]
+    params:
+      returns: Agent
+  create_travel_itinerary:
+    type: async
+    module: travel_planning_system.travel_planner_agent_adk.travel_planner.agent
+    args: [self, destination, dates, flights, hotels, car_rentals, tool_context]
+  get_agent_card:
+    type: async
+    module: travel_planning_system.hotel_booking_agent_crewai.agent_executor
+    params:
+      returns: AgentCard
+  health_check:
+    type: async
+    module: travel_planning_system.travel_planner_agent_adk.simple_executor
+  plan_trip:
+    type: async
+    module: travel_planning_system.travel_planner_agent_adk.simple_executor
+    args: [request]
+  process_query:
+    type: sync
+    module: travel_planning_system.hotel_booking_agent_crewai.simple_hotel_agent
+    args: [self, query]
+  root:
+    type: async
+    module: travel_planning_system.travel_planner_agent_adk.simple_executor
+  root_instruction:
+    type: sync
+    module: travel_planning_system.travel_planner_agent_adk.travel_planner.agent
+    args: [self, context]
+    params:
+      returns: str
+  search_destinations:
+    type: async
+    module: travel_planning_system.travel_planner_agent_adk.travel_planner.agent
+    args: [self, destination, tool_context]
+  search_flights:
+    type: async
+    module: travel_planning_system.travel_planner_agent_adk.travel_planner.agent
+    args: [self, origin, destination, date, tool_context]
+  search_hotels:
+    type: sync
+    module: travel_planning_system.hotel_booking_agent_crewai.simple_hotel_agent
+    args: [self, location, check_in, check_out, budget]
+  send_message:
+    type: async
+    module: travel_planning_system.travel_planner_agent_adk.travel_planner.remote_agent_connection
+    args: [self, message_request]
+  stream:
+    type: async
+    module: travel_planning_system.travel_planner_agent_adk.travel_planner.agent
+    args: [self, query, session_id]
+    params:
+      returns: AsyncIterable[dict]
+  test_simple_agent:
+    type: sync
+    module: travel_planning_system.hotel_booking_agent_crewai.simple_hotel_agent
+
+variables:
+  GROQ_API_KEY:
+    type: env
+    params:
+      caller: [os.getenv, ChatGroq]
+      path: [travel_planning_system.travel_planner_agent_adk.travel_planner.agent, travel_planning_system.hotel_booking_agent_crewai.simple_hotel_agent]
+
+networks:
+  google.serper.dev:
+    type: api
+    actions: [POST]
+    urls: [/search]
+    protocols: [https]
+    ports: ["443"]
+    params:
+      caller: [search_flights, search_destinations]
